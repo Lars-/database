@@ -90,6 +90,20 @@ final class InsertQueryTest extends CommonClass
     }
 
     #[Test]
+    public function returnedStringIsAnOrdinaryString(): void
+    {
+        $this->makeTable('table', ['id' => 'primary', 'name' => 'string']);
+
+        $name = $this->database->insert('table')->values(['name' => 'Anton'])->returning('name')->run();
+
+        // PHP 8.2 pdo_oci marks the string it fills as interned, and PHP frees it while copies still use it.
+        Assert::same($name, 'Anton');
+        \ob_start();
+        \debug_zval_dump($name);
+        Assert::false(\str_contains((string) \ob_get_clean(), ' interned'));
+    }
+
+    #[Test]
     public function multipleRowsAreInsertedWithoutReturningAKey(): void
     {
         $this->makeTable('table', ['id' => 'primary', 'name' => 'string']);
